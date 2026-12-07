@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""One-line late-for-work excuse for make.fun.
+
+Writes the entry to entry.txt (repo root) and output/entry.txt
+(the harness path, /output/entry.txt in the sandbox).
+
+Character guard: the sealed gate requires /output/entry.txt to be
+UTF-8 text of 1 to 120 characters, not only white space. The entry
+itself (without the trailing newline) is checked here; if it is out
+of range the program exits with an error and writes nothing.
+"""
+
+import os
+import sys
+
+MAX_CHARS = 120
+
+ENTRY = "My smart fridge updated overnight and now refuses to open until I accept its new terms and conditions."
+
+
+def main():
+    if not (1 <= len(ENTRY) <= MAX_CHARS) or not ENTRY.strip():
+        print(
+            f"error: entry is {len(ENTRY)} characters, must be 1-{MAX_CHARS} "
+            "and not only whitespace",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    here = os.path.dirname(os.path.abspath(__file__))
+    text = ENTRY + "\n"
+    with open(os.path.join(here, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(text)
+    out_dir = os.path.join(here, "output")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+if __name__ == "__main__":
+    main()
